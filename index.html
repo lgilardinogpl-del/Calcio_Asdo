@@ -238,6 +238,12 @@ h2:first-child{margin-top:0}
   </div>
 </section>
 
+<section id="cup" class="scr" style="background:#070d2c">
+  <canvas id="cupc" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>
+  <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px">
+    <button class="btn alt tmu" style="flex:1;font-size:9px">MUSICA: SÌ</button><button class="btn" data-go="title" style="flex:1">MENU</button></div>
+</section>
+
 <section id="end" class="scr">
   <div class="wrap">
     <div class="club" id="eTitle">FINE PARTITA</div>
@@ -245,6 +251,8 @@ h2:first-child{margin-top:0}
     <div class="club" style="color:#fff">TEMPI VINTI</div>
     <div class="res" id="eScore">0-0</div>
     <div class="sub" id="eMsg"></div>
+    <button class="btn" id="tnext" style="display:none;width:100%;background:#7fe07f;font-size:13px;padding:16px"></button>
+    <div class="list" id="eTour"></div>
     <div class="list" id="ePer"></div>
     <div class="list" id="eGoals"></div>
     <div class="list" id="eTop"></div>
@@ -351,7 +359,7 @@ const MIMG=MFACE.map(u=>{const i=new Image();i.src=u;return i});
 /* intro music: the team song turned 8-bit (separate file, or embedded in the standalone version) */
 function musSrc(){const d=window.MUSIC_DATA;if(!d)return'asdo-verano-8bit.mp3';try{const b=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}catch(e){return d}}
 const mus=new Audio(musSrc());mus.loop=true;mus.volume=.6;mus.preload='auto';
-const MENUS=['title'];
+const MENUS=['title','cup'];
 const MRS=['CORRETE!',"GUARDA L'UOMO!",'TORNATE SU!'];
 function musicOn(){if(muted||!MENUS.includes(cur)){mus.pause();return}const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
 
@@ -370,7 +378,7 @@ function drawTeamPhoto(){
 /* ---------- screens ---------- */
 let cur='intro';
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));cur=id;musicOn();
- if(id==='select')renderSelect();if(id==='setup')renderSetup();if(id==='rules')renderRules();if(id==='howto')renderHelp();if(id==='match')fit();
+ if(id==='select')renderSelect();if(id==='setup')renderSetup();if(id==='rules')renderRules();if(id==='howto')renderHelp();if(id==='cup'){cupSize();cupT=0;cupFw=[]}if(id==='match')fit();
  if(id!=='match'&&G){G.over=true}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){au();sfx.blip();show(b.dataset.go)}});
 
@@ -440,7 +448,8 @@ function renderHelp(){
  <div class="ctl"><i class="j"></i><p><b>JOYSTICK</b>: appoggia il dito nella zona in basso a sinistra e trascinalo per muovere il giocatore.</p></div>
  <div class="ctl"><i class="p">PASSA</i><p>Con la palla: passaggio al compagno che sta nella direzione del joystick. Senza palla: comandi il compagno più vicino al pallone.</p></div>
  <div class="ctl"><i class="s">TIRA</i><p>Con la palla: tieni premuto per caricare e lascia per tirare. Senza palla: scivolata per rubare il pallone.</p></div>
- <div class="box"><p><b>PORTIERE</b>: quando il tuo portiere prende la palla il gioco aspetta te. TIRA = rinvio lungo, PASSA = passaggio a un compagno.</p>
+ <div class="box"><p><b>PORTIERE</b>: quando il tuo portiere prende la palla il gioco aspetta te. TIRA = rinvio lungo, PASSA = passaggio a un compagno. Se aspetti più di 3 secondi e mezzo, rinvia da solo.</p>
+ <p><b>CALCIO D'INIZIO</b>: come nel calcio vero, la palla va passata a un compagno vicino. Basta toccare PASSA.</p>
  <p><b>RIMESSA LATERALE</b>: si batte con i piedi, come una punizione. Il giocatore resta fermo e gli avversari stanno lontani. PASSA = passaggio, TIRA = lancio lungo.</p></div>
  <div class="ctl"><i class="z">II</i><p><b>PAUSA</b>: ferma il gioco. Da qui fai le <b>SOSTITUZIONI</b>: tocca chi esce, poi chi entra dalla panchina. Tocca due giocatori in campo per scambiarli di posto.</p></div>
  <p>Se gli avversari tengono palla troppo a lungo, il mister ti urla <b style="color:#ff6a6a">CORRETE!</b>, <b style="color:#ff6a6a">GUARDA L'UOMO!</b> o <b style="color:#ff6a6a">TORNATE SU!</b></p>
@@ -463,6 +472,8 @@ function renderHelp(){
  <ul><li><b>ACCESA</b>: tra un tempo e l'altro i cambi li fa il gioco da solo e si riparte subito.</li>
  <li><b>SPENTA</b>: prima del 2° e del 3° tempo vedi la formazione <b>già pronta</b> con la rotazione. Puoi cambiare chi entra e i ruoli. Se tocchi subito GIOCA, resta la rotazione.</li></ul>
 
+ <h2>TORNEO DI NATALE</h2>
+ <p>Quando batti una squadra compare <b>CONTINUA TORNEO</b>: affronti la squadra successiva. Batti tutte e 4 le squadre e vinci la <b style="color:#ffd23f">COPPA D'ORO</b>!</p>
  <h2>LO SAPEVI?</h2>
  <p>Puri e Jacopo hanno il <b>TIRO BOMBA</b>. Diego, se serve, fa il secondo portiere.</p>
  <button class="btn" style="width:100%;margin:18px 0 8px" onclick="this.closest('.scr').querySelector('.bk').click()">HO CAPITO ▶</button>`;
@@ -529,9 +540,12 @@ function kickoff(team){
  G.ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,lt:team,shot:0,miss:-1,passTo:null,spin:0};
  for(const p of G.ps){const h=home(p,true);p.x=h.x;p.y=h.y;p.vx=p.vy=p.tx=p.ty=0;p.sl=p.stun=p.cd=0;p.fx=0;p.fy=p.t?1:-1}
  const ks=G.slots.findLastIndex(s=>s.l==='ATT'),k=G.ps.find(p=>p.t===team&&p.slot===ks);k.x=CX;k.y=CY+(team?-4:4);
- take(k);k.dec=.6;
+ let mate=null,my=-1;for(const p of G.ps)if(p.t===team&&p.slot&&p.slot!==ks&&G.slots[p.slot].y>my){my=G.slots[p.slot].y;mate=p}
+ mate.x=CX+(team?16:-16);mate.y=CY+(team?-12:12);mate.fx=team?-1:1;mate.fy=0;
+ take(k);k.dec=.6;k.fx=team?1:-1;k.fy=0;
  G.ctrl=G.ps.find(p=>p.t===0&&p.slot===ks);
  G.cam=null;G.phase='freeze';G.timer=1.2;msg('PRONTI...',1.2,'','#fff');inp.charging=false;
+ G.fk={p:k,t:0,x:k.x,y:k.y,ko:1,mate};fkAway();
 }
 function take(p,from){const b=G.ball;b.owner=p;b.last=p;b.lt=p.t;b.vx=b.vy=b.vz=b.z=0;b.passTo=null;b.shot=0;p.pr=.4;
  if(p.slot===0){p.hold=.9;if(p.t===0&&G.phase==='play'){inp.charging=false;msg('PALLA A '+p.d.n,1.6,'TIRA = RINVIO LUNGO · PASSA = PASSAGGIO','#fff')}}
@@ -584,12 +598,12 @@ function release(){if(!inp.charging)return;inp.charging=false;if(G&&G.phase==='p
 const gkHas=()=>{const o=G.ball.owner;return o&&o.t===0&&o.slot===0?o:null};
 function gkLong(k){const dx=clamp(inp.x,-1,1)*.55,dy=-1,d=hyp(dx,dy);kickBall(k,dx/d*215,dy/d*215,72);sfx.shot()}
 const fkMine=()=>G.fk&&G.fk.p.t===0&&G.ball.owner===G.fk.p?G.fk.p:null;
-function shootDown(){if(!G||G.phase!=='play'||G.paused)return;const f=fkMine();if(f)return fkLong(f);const k=gkHas();if(k)return gkLong(k);const p=G.ctrl;if(G.ball.owner===p){inp.charging=true;inp.ch=0}else slide(p)}
-function passDown(){if(!G||G.phase!=='play'||G.paused)return;const f=fkMine();if(f){if(pass(f,inp.x,inp.y,false,true))G.fk=null;else sfx.blip();return}const k=gkHas();if(k){if(!pass(k,inp.x,inp.y,false,true))sfx.blip();return}const p=G.ctrl;if(G.ball.owner===p){if(!pass(p,inp.x,inp.y))sfx.blip()}else switchP()}
+function shootDown(){if(!G||G.phase!=='play'||G.paused)return;const f=fkMine();if(f)return G.fk.ko?passTo(f,G.fk.mate):fkLong(f);const k=gkHas();if(k)return gkLong(k);const p=G.ctrl;if(G.ball.owner===p){inp.charging=true;inp.ch=0}else slide(p)}
+function passDown(){if(!G||G.phase!=='play'||G.paused)return;const f=fkMine();if(f){if(G.fk.ko&&hyp(inp.x,inp.y)<.3)passTo(f,G.fk.mate);else if(pass(f,inp.x,inp.y,false,true))G.fk=null;else sfx.blip();return}const k=gkHas();if(k){if(!pass(k,inp.x,inp.y,false,true))sfx.blip();return}const p=G.ctrl;if(G.ball.owner===p){if(!pass(p,inp.x,inp.y))sfx.blip()}else switchP()}
 
 function ai(p,dt){
  if(p.stun>0||p.sl>0)return;
- if(G.fk&&G.fk.p===p){p.tx=p.ty=0;return}
+ if(G.fk&&(G.fk.p===p||G.fk.mate===p)){p.tx=p.ty=0;return}
  const b=G.ball,o=b.owner;
  if(p.slot===0)return gk(p,dt);
  if(o===p)return carry(p,dt);
@@ -614,7 +628,7 @@ function carry(p,dt){
 function gk(p,dt){
  const b=G.ball,gl=own(p.t)
  const o2=p.t?1:-1;
- if(b.owner===p){p.hold-=dt;goTo(p,p.x,gl+o2*6,.5);p.fx=0;p.fy=o2;if(p.hold<=(p.t===0?-10:0)){if(!pass(p,0,0,false,true)){kickBall(p,rnd(-40,40),o2*150,40);sfx.kick()}}return}
+ if(b.owner===p){p.hold-=dt;goTo(p,p.x,gl+o2*6,.5);p.fx=0;p.fy=o2;if(p.hold<=(p.t===0?-2.6:0)){if(!pass(p,0,0,false,true)){kickBall(p,rnd(-40,40),o2*150,40);sfx.kick()}}return}
  let tx=clamp(CX+(b.x-CX)*.45,G1+3,G2-3),ty=gl+o2*6;
  if(!b.owner&&b.vy*o2<-40){const tt=(ty-b.y)/b.vy;if(tt>0&&tt<2)tx=clamp(b.x+b.vx*tt,G1-6,G2+6);goTo(p,tx,ty,1.3);return}
  const bin=Math.abs(b.x-CX)<55&&Math.abs(b.y-gl)<42;
@@ -696,9 +710,12 @@ function throwIn(t,x,y){let best=null,bd=1e9;for(const p of G.ps)if(p.t===t&&p.s
  x=x<CX?L+2:R-2;best.x=x;best.y=y;best.vx=best.vy=best.tx=best.ty=0;best.sl=best.stun=0;inp.charging=false;G.ball.owner=null;take(best);best.pr=1;best.fx=x<CX?1:-1;best.fy=0;
  G.fk={p:best,t:0,x,y};fkAway();
  msg('RIMESSA',1.5,t===0?'PASSA = PASSAGGIO · TIRA = LANCIO':'','#fff');sfx.whistle(1);G.phase='freeze';G.timer=.5;G.fzQ=1}
-function fkAway(){const k=G.fk.p;k.x=G.fk.x;k.y=G.fk.y;for(const q of G.ps)if(q.t!==k.t){const dx=q.x-k.x,dy=q.y-k.y,d=hyp(dx,dy)||.01;if(d<FKD){q.x=k.x+dx/d*FKD;q.y=k.y+dy/d*FKD;if(q.x<L||q.x>R){q.x=clamp(q.x,L+2,R-2);q.y=k.y+(dy>=0?1:-1)*FKD}}}}
+function fkAway(){const f=G.fk,k=f.p,rad=f.ko?26:FKD;k.x=f.x;k.y=f.y;for(const q of G.ps)if(q.t!==k.t){if(f.ko)q.y=q.t?Math.min(q.y,CY-3):Math.max(q.y,CY+3);const dx=q.x-k.x,dy=q.y-k.y,d=hyp(dx,dy)||.01;if(d<rad){q.x=k.x+dx/d*rad;q.y=k.y+dy/d*rad;if(q.x<L||q.x>R){q.x=clamp(q.x,L+2,R-2);q.y=k.y+(dy>=0?1:-1)*FKD}}}}
 function fkLong(p){let dx=inp.x,dy=inp.y;if(hyp(dx,dy)<.3){dx=p.x<CX?.45:-.45;dy=-1}if((p.x<CX&&dx<0)||(p.x>CX&&dx>0))dx=-dx;const d=hyp(dx,dy)||1;kickBall(p,dx/d*200,dy/d*200,60);sfx.shot();G.fk=null}
+function passTo(p,m){const tx=m.x+m.vx*.3,ty=m.y+m.vy*.3,d=hyp(tx-p.x,ty-p.y),sp=clamp(55+d*1.15,80,200),ang=Math.atan2(ty-p.y,tx-p.x);
+ kickBall(p,Math.cos(ang)*sp,Math.sin(ang)*sp,4);G.ball.passTo=m;m.cd=0;sfx.kick();if(p.t===0)G.ctrl=m;G.fk=null}
 function fkStep(dt){const f=G.fk,p=f.p;if(G.ball.owner!==p){G.fk=null;return}f.t+=dt;p.pr=.5;
+ if(f.ko){if(p.t===1&&f.t>.6)passTo(p,f.mate);else if(p.t===0&&f.t>8)passTo(p,f.mate);return}
  if(p.t===1&&f.t>.6){if(!pass(p,0,0,false,true)){kickBall(p,(CX-p.x)*.8,150,40);sfx.kick()}G.fk=null}
  else if(p.t===0&&f.t>8){if(!pass(p,0,-1,false,true))fkLong(p);G.fk=null}}
 function endHalf(){
@@ -708,7 +725,7 @@ function endHalf(){
    const ln=lineNow(),prev=new Set(G.inPer);for(const id of prev)G.played[id]=(G.played[id]||0)+1;ln.forEach((id,i)=>G.last[id]=i);
    let ch=0;if(cfg.rot){const nl=rotation(ln,G.slots,prev,G.played,G.last);nl.forEach((id,i)=>{if(id!==ln[i])ch++;setP(teamP(i),PL[id])})}
    G.inPer=new Set(lineNow());G.half++;G.clock=0;G.score=[0,0];updHud();kickoff(G.half===2?1:0);
-   if(ch)msg('CAMBI!',1.2,'ENTRA LA PANCHINA','#fff');
+   if(ch)msg(G.half+'° TEMPO',1.4,'CAMBIO FORMAZIONE','#fff');
    if(!cfg.auto)openForm()}}
  else{G.phase='half';G.timer=3;msg('FINE!',3,'3° TEMPO '+r+' '+a+'-'+o,'#fff');sfx.whistle(3);G.next=()=>finish()}
  updHud();
@@ -716,7 +733,7 @@ function endHalf(){
 function step(dt){
  G.t+=dt;if(G.msgT>0)G.msgT-=dt;G.swT-=dt;
  for(const f of G.snow){f.y+=f.s*dt;f.x+=Math.sin(G.t+f.w)*12*dt;if(f.y>1100){f.y=0;f.x=rnd(0,480)}}camStep(dt);
- if(G.phase==='freeze'){G.timer-=dt;if(G.timer<=0){G.phase='play';if(G.fzQ)G.fzQ=0;else{sfx.whistle(1);msg('VIA!',.7,'','#ffd23f')}}return}
+ if(G.phase==='freeze'){G.timer-=dt;if(G.timer<=0){G.phase='play';if(G.fzQ)G.fzQ=0;else{sfx.whistle(1);const ko=G.fk&&G.fk.ko&&G.fk.p.t===0;msg('VIA!',ko?1.3:.7,ko?'PASSA AL COMPAGNO':'','#ffd23f')}}return}
  if(G.phase==='goal'||G.phase==='half'){G.timer-=dt;ballPhys(dt);
   const ce=G.phase==='goal'&&G.cel;
   for(const p of G.ps){if(ce&&p.t===ce.t&&p.slot&&ce.sc){if(p===ce.sc)goTo(p,ce.cx,ce.cy,1.15);else goTo(p,ce.sc.x+((p.slot%3)-1)*8,ce.sc.y+(p.slot%2?7:-7),1.1)}else{p.tx*=.9;p.ty*=.9}}
@@ -878,7 +895,7 @@ function draw(){
  }else if(G.msgT>0&&G.msg){const big=G.msg.length<9?44:28,bounce=Math.round(Math.sin(G.t*10)*(G.phase==='goal'?6:0));
   c.fillStyle='rgba(0,0,0,.4)';c.fillRect(0,VH/2-60,VW,G.sub?110:80);
   txt(c,G.msg,VW/2,VH/2+bounce,big,G.msgC);if(G.sub)txt(c,G.sub,VW/2,VH/2+38,G.sub.length>20?12:20,'#fff')}
- const lab=gkHas()?['PASSA','RINVIA']:G.fk&&fkMine()?['PASSA','LANCIO']:G.ball.owner===G.ctrl?['PASSA','TIRA']:['CAMBIA','SCIVOLA'];
+ const lab=gkHas()?['PASSA','RINVIA']:G.fk&&fkMine()?(G.fk.ko?['PASSA','PASSA']:['PASSA','LANCIO']):G.ball.owner===G.ctrl?['PASSA','TIRA']:['CAMBIA','SCIVOLA'];
  if($('bP').textContent!==lab[0]||$('bS').textContent!==lab[1]){$('bP').textContent=lab[0];$('bS').textContent=lab[1]}
 }
 function fit(){const r=$('fw').getBoundingClientRect();if(!r.width||!r.height)return;VW=480;VH=clamp(Math.round(480*r.height/r.width),400,1100);
@@ -902,6 +919,10 @@ function finish(){
  $('eScore').textContent=a+'-'+o;
  $('ePer').innerHTML='<div class="ttl">RISULTATO DEI TEMPI</div>'+G.per.map(([x,y],i)=>`<div style="color:${x>y?'#7fff7f':x<y?'#ff9f9f':'#fff'}"><span>${i+1}° TEMPO</span><span>${x}-${y} · ${x>y?'VINTO':x<y?'PERSO':'PARI'}</span></div>`).join('');$('eOpp').textContent=G.opp.n;
  if(a>o)setTimeout(victoryTune,300);else if(a===o)[[72,0],[67,1],[72,2]].forEach(([m,i])=>tone(440*2**((m-69)/12),.18,'square',.06,null,i*.2+.3));else[[67,0],[64,1],[60,2]].forEach(([m,i])=>tone(440*2**((m-69)/12),.25,'square',.06,null,i*.28+.3));
+ const tour=store.get('v11tour',[]);if(a>o&&!tour.includes(cfg.opp))tour.push(cfg.opp);store.set('v11tour',tour);
+ const left=OP.map((_,i)=>i).filter(i=>!tour.includes(i)),tb=$('tnext');tb.style.display=a>o?'block':'none';
+ if(a>o){if(left.length){tb.innerHTML='CONTINUA TORNEO ▶<br><small style="font-size:8px">PROSSIMA: '+OP[left[0]].n+'</small>';tb.dataset.n=left[0]}else{tb.innerHTML='★ RITIRA LA COPPA! ★';tb.dataset.n='cup'}}
+ $('eTour').innerHTML=`<div class="ttl">TORNEO DI NATALE · BATTUTE ${tour.length} SU ${OP.length}</div>`+OP.map((t,i)=>`<div style="color:${tour.includes(i)?'#7fff7f':'#9fb0dd'}"><span>${t.n}</span><span>${tour.includes(i)?'BATTUTA ✓':'DA BATTERE'}</span></div>`).join('');
  $('eMsg').textContent=a>o?'HAI VINTO! FORZA VERANO!':a===o?'PAREGGIO!':'PERSO... RIVINCITA?';
  $('eGoals').innerHTML='<div class="ttl">MARCATORI</div>'+(G.goals.length?G.goals.map(g=>`<div style="color:${g.t?'#9fb0dd':'#fff'}"><span>${g.per}°T ${g.min}' ${g.n}</span><span>${g.t?$('on').textContent:'VERANO'}</span></div>`).join(''):'<div><span>Nessun gol</span></div>');
  const rec=store.get('v7rec',{p:0,w:0,g:{}});rec.p++;if(a>o)rec.w++;for(const g of G.goals)if(g.t===0&&g.n!=='AUTOGOL')rec.g[g.n]=(rec.g[g.n]||0)+1;store.set('v7rec',rec);
@@ -910,6 +931,67 @@ function finish(){
  show('end');
 }
 $('again').onclick=()=>{au();startMatch()};
+$('tnext').onclick=()=>{au();sfx.blip();const n=$('tnext').dataset.n;if(n==='cup'){store.set('v11tour',[]);show('cup')}else{cfg.opp=+n;save();startMatch()}};
+
+/* ---------- tournament trophy: gold cup, fireworks, the whole team, faces scrolling behind ---------- */
+const CUP=[
+"....GGGGGGGGGGGGGG....",
+"..hhGYYYYYYYYYYYYGhh..",
+".h..GHYYYYYYYYYYdG..h.",
+"h...GHYYYYYYYYYYdG...h",
+"h...GHYYYYYYYYYYdG...h",
+"h...GHYYYYYYYYYYdG...h",
+".h..GHYYYYYYYYYYdG..h.",
+"..h.GHYYYYYYYYYYdG.h..",
+"...hhGHYYYYYYYYdGhh...",
+".....GHYYYYYYYYdG.....",
+"......GHYYYYYYdG......",
+".......GHYYYYdG.......",
+"........GHYYdG........",
+".........GYdG.........",
+".........GYdG.........",
+"........GHYYdG........",
+".......GHYYYYdG.......",
+".....BBBBBBBBBBBB.....",
+".....BwwwwwwwwwwB.....",
+".....BBBBBBBBBBBB.....",
+"....BBBBBBBBBBBBBB....",
+];
+const CUPC={G:'#7a4e00',Y:'#ffd23f',H:'#fff6b0',d:'#d99a00',h:'#e0a400',B:'#1f3fa8',w:'#ffd23f'};
+const FWC=['#ffd23f','#ff5a5a','#7fe07f','#6bb6ff','#ffffff','#ff9ff3'];
+const cupC=$('cupc'),cc=cupC.getContext('2d');let cupT=0,cupFw=[],cupNext=0,cupW=240,cupH=480;
+function cupSize(){cupW=240;cupH=Math.round(240*innerHeight/Math.max(1,innerWidth));cupC.width=cupW;cupC.height=cupH}
+addEventListener('resize',()=>{if(cur==='cup')cupSize()});
+function bodyUp(c,ox,oy,kit){const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(ox+x,oy+y,w,h)};
+ r(3,12,10,8,kit.main);r(3,12,2,2,kit.acc);r(11,12,2,2,kit.acc);r(1,7,2,6,kit.acc);r(13,7,2,6,kit.acc);r(1,5,2,2,SKIN);r(13,5,2,2,SKIN);
+ r(4,20,8,3,kit.shorts);r(5,23,2,3,SKIN);r(9,23,2,3,SKIN);r(5,26,2,3,kit.socks);r(9,26,2,3,kit.socks);r(4,29,3,1,'#111');r(9,29,3,1,'#111')}
+function ctext(c,s,x,y,sz,col){c.font=sz+'px "Press Start 2P"';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#000';c.fillText(s,x+1,y+1);c.fillText(s,x+2,y+2);c.fillStyle=col;c.fillText(s,x,y)}
+function drawCup(dt){
+ cupT+=dt;const c=cc,w=cupW,h=cupH;c.imageSmoothingEnabled=false;
+ c.fillStyle='#070d2c';c.fillRect(0,0,w,h);
+ // faces scrolling behind
+ const n=FIMG.length,sz=30,st=34,Lw=n*st;c.globalAlpha=.3;
+ for(let row=0;row*st<h;row++){const dir=row%2?1:-1;for(let i=0;i<n;i++){const x=(((i*st+cupT*16*dir)%Lw)+Lw)%Lw-st;if(x>w)continue;const im=FIMG[(i+row*5)%n];if(im.complete)c.drawImage(im,x,row*st+2,sz,sz)}}
+ c.globalAlpha=1;c.fillStyle='rgba(7,13,44,.45)';c.fillRect(0,0,w,h);
+ // fireworks
+ cupNext-=dt;if(cupNext<=0){cupNext=rnd(.35,.8);const x=rnd(25,w-25),y=rnd(15,Math.max(60,(h-350)/2+110)),col=FWC[(Math.random()*FWC.length)|0];
+  for(let i=0;i<30;i++){const a=i/30*6.283+rnd(0,.2),v=rnd(25,55);cupFw.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(1,1.6),col})}}
+ cupFw=cupFw.filter(f=>(f.l-=dt)>0);for(const f of cupFw){f.vy+=28*dt;f.vx*=1-dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.l>.35||((cupT*20)|0)%2){c.fillStyle=f.col;c.fillRect(f.x|0,f.y|0,2,2)}}
+ // title
+ const y0=Math.max(4,Math.round((h-70-325)/2)),tb=Math.round(Math.sin(cupT*5)*3);
+ ctext(c,'CAMPIONI!',w/2,y0+30+tb,22,'#ffd23f');
+ ctext(c,'TORNEO DI NATALE',w/2,y0+50,8,'#fff');
+ // cup
+ const S=4,cw=CUP[0].length*S,ch=CUP.length*S,cx=Math.round(w/2-cw/2),cy=y0+66;
+ CUP.forEach((row,y)=>{for(let x=0;x<row.length;x++){const k=row[x];if(k!=='.'){c.fillStyle=CUPC[k];c.fillRect(cx+x*S,cy+y*S,S,S)}}});
+ 
+ if(((cupT*3)|0)%2){c.fillStyle='#fff';const sx=cx+7*S,sy=cy+4*S;c.fillRect(sx-1,sy-5,2,10);c.fillRect(sx-5,sy-1,10,2)}
+ // the whole team, jumping, arms up
+ const ids=[3,4,5,7,8,1,0,2,6,9,10,11,12],sp=17.5,x0=w/2-6*sp-8,base=cy+ch+4;
+ ids.forEach((id,i)=>{const d=PL[id],kit=d.gk?KIT_GK:KIT_HOME,k=(i-6)/6,x=Math.round(x0+i*sp),y=Math.round(base+(1-k*k)*14-Math.abs(Math.sin(cupT*7+i*.9))*5);
+  bodyUp(c,x,y,kit);drawHead(c,x,y,1,d,kit,false)});
+ ctext(c,'FORZA VERANO!',w/2,base+64,10,((cupT*2)|0)%2?'#fff':'#ffd23f');ctext(c,'BUON NATALE!',w/2,base+84,8,'#7fe07f');
+}
 $('chg').onclick=()=>{au();show('select')};
 let subSel=null,subMode=0;
 const teamP=i=>G.ps.find(p=>p.t===0&&p.slot===i);
@@ -965,7 +1047,7 @@ function snowTitle(dt){sc.clearRect(0,0,sn.width,sn.height);sc.fillStyle='rgba(2
 let last=0;
 function loop(t){requestAnimationFrame(loop);let dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(cur==='match'&&G&&!G.over){if(!G.paused){const n=dt>1/50?2:1;for(let i=0;i<n;i++)step(dt/n);if(G.phase==='play')updHudThrottle(t)}draw()}
- if(cur==='title')snowTitle(dt)}
+ if(cur==='title')snowTitle(dt);if(cur==='cup')drawCup(dt)}
 let hudT=0;function updHudThrottle(t){if(t-hudT>250){hudT=t;updHud()}}
 
 function drawBadge(){
